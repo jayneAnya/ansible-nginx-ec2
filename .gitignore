@@ -1,0 +1,13 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+
+# Keys - never commit
+*.pem
+*.key
+
+# Ansible
+*.retry
