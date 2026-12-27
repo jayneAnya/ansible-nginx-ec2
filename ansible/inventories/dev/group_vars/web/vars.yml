@@ -1,0 +1,15 @@
+---
+# Non-secret settings for DEV web servers.
+# Secrets live in vault.yml (encrypted) and are referenced here by name,
+# so `grep` still shows where every variable comes from.
+
+common_reboot_allowed: true
+
+nginx_server_name: "_"
+nginx_site_title: "Nginx on EC2 (dev)"
+nginx_banner_colour: "#38bdf8"
+nginx_client_max_body_size: 10m
+
+nginx_status_enabled: true
+nginx_status_user: monitor
+nginx_status_password: "{{ vault_nginx_status_password }}"

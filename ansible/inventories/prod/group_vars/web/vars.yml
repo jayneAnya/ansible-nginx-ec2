@@ -1,0 +1,14 @@
+---
+# Non-secret settings for PROD web servers.
+
+# In prod a reboot is a change-window decision, not something a playbook does silently
+common_reboot_allowed: false
+
+nginx_server_name: "_"
+nginx_site_title: "Nginx on EC2"
+nginx_banner_colour: "#22c55e"
+nginx_client_max_body_size: 2m
+
+nginx_status_enabled: true
+nginx_status_user: monitor
+nginx_status_password: "{{ vault_nginx_status_password }}"
