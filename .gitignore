@@ -14,3 +14,7 @@ terraform.tfvars
 
 # Terraform plan files
 tfplan
+
+# Ansible Vault password - never commit
+.vault_pass
+*.vault_pass
