@@ -75,6 +75,11 @@ resource "aws_instance" "web" {
     encrypted   = true
   }
 
+  # Don't replace the server every time Canonical publishes a newer AMI
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   tags = {
     Name = "ansible-nginx-web"
   }
