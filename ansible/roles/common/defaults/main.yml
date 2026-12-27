@@ -1,0 +1,9 @@
+---
+common_packages:
+  - curl
+  - ca-certificates
+  - unattended-upgrades
+common_apt_cache_valid_time: 3600
+# Reboot automatically when a package upgrade (e.g. a kernel) requires it
+common_reboot_allowed: true
+common_reboot_timeout: 300

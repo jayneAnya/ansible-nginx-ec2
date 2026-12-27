@@ -1,0 +1,52 @@
+---
+# Entry point. Three plays, run in order:
+#   1. baseline OS config on every host     (role: common)
+#   2. web server config on the web group   (role: nginx)
+#   3. smoke test from the control node, over the public internet
+#
+#   ansible-playbook site.yml                               # dev (default inventory)
+#   ansible-playbook -i inventories/prod/hosts.ini site.yml # prod
+
+- name: Play 1 - Baseline OS configuration
+  hosts: all
+  become: true
+  roles:
+    - common
+
+- name: Play 2 - Install and configure Nginx
+  hosts: web
+  become: true
+  roles:
+    - nginx
+
+- name: Play 3 - Smoke test from the control node
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Homepage is reachable over the public IP
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/"
+        return_content: true
+      register: smoke_home
+      failed_when: "'Deployed with Ansible' not in smoke_home.content"
+      delegate_to: localhost
+
+    - name: Status page rejects anonymous requests
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/nginx_status"
+        status_code: 401
+      delegate_to: localhost
+      when: nginx_status_enabled | bool
+
+    - name: Status page accepts the Vault-stored credentials
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}/nginx_status"
+        url_username: "{{ nginx_status_user }}"
+        url_password: "{{ nginx_status_password }}"
+        force_basic_auth: true
+        return_content: true
+      register: smoke_status
+      failed_when: "'Active connections' not in smoke_status.content"
+      no_log: true
+      delegate_to: localhost
+      when: nginx_status_enabled | bool

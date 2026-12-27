@@ -1,0 +1,15 @@
+---
+nginx_web_root: /var/www/html
+nginx_site_name: ansible-site
+nginx_server_name: "_"
+nginx_listen_port: 80
+nginx_client_max_body_size: 1m
+
+nginx_site_title: "Nginx on EC2"
+nginx_banner_colour: "#38bdf8"
+
+# Password-protected /nginx_status page (stub_status).
+# nginx_status_password has NO default on purpose: it must come from Ansible Vault.
+nginx_status_enabled: true
+nginx_status_user: monitor
+nginx_htpasswd_file: /etc/nginx/.htpasswd

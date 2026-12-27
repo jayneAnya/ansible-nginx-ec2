@@ -3,24 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nginx on EC2 — Deployed with Ansible</title>
+  <title>{{ nginx_site_title }} — Deployed with Ansible</title>
   <style>
     body { margin: 0; min-height: 100vh; display: grid; place-items: center;
            font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
     main { max-width: 560px; padding: 2.5rem; border: 1px solid #334155; border-radius: 12px; background: #1e293b; }
-    h1 { margin-top: 0; color: #38bdf8; }
+    h1 { margin-top: 0; color: {{ nginx_banner_colour }}; }
     li { margin: .35rem 0; }
     code { color: #fbbf24; }
+    .env { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .8rem;
+           text-transform: uppercase; letter-spacing: .05em; background: {{ nginx_banner_colour }}; color: #0f172a; }
   </style>
 </head>
 <body>
   <main>
+    <span class="env">{{ env_name }}</span>
     <h1>Deployed with Ansible</h1>
-    <p>This page is served by <strong>Nginx</strong> on an <strong>AWS EC2</strong> instance running Ubuntu 24.04.</p>
+    <p>This page is served by <strong>Nginx</strong> on an <strong>AWS EC2</strong> instance
+       running {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.</p>
     <ul>
       <li>Infrastructure provisioned with <code>Terraform</code></li>
-      <li>Server configured with an <code>Ansible</code> playbook</li>
+      <li>Server configured with the <code>common</code> and <code>nginx</code> Ansible roles</li>
       <li>Security group: SSH (22) from admin IP only, HTTP (80) public</li>
+      <li>Host: <code>{{ inventory_hostname }}</code></li>
     </ul>
   </main>
 </body>

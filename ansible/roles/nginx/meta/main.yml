@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: nginx
+  author: Jane Anyanwu
+  description: Install Nginx, deploy a site config and custom page, password-protected status endpoint
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions: [noble]
+dependencies: []

@@ -1,0 +1,71 @@
+---
+- name: Fail early if the status password was not supplied (should come from Vault)
+  ansible.builtin.assert:
+    that: nginx_status_password is defined and nginx_status_password | length >= 12
+    fail_msg: "nginx_status_password must be set (>= 12 chars) via Ansible Vault"
+    quiet: true
+  when: nginx_status_enabled | bool
+
+- name: Install Nginx and passlib (needed by the htpasswd module)
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - python3-passlib
+    state: present
+
+- name: Create basic-auth user for the status page
+  community.general.htpasswd:
+    path: "{{ nginx_htpasswd_file }}"
+    name: "{{ nginx_status_user }}"
+    password: "{{ nginx_status_password }}"
+    owner: root
+    group: www-data
+    mode: "0640"
+  no_log: true
+  when: nginx_status_enabled | bool
+  notify: Reload Nginx
+
+- name: Deploy site configuration
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: /etc/nginx/sites-available/{{ nginx_site_name }}
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload Nginx
+
+- name: Enable site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/{{ nginx_site_name }}
+    dest: /etc/nginx/sites-enabled/{{ nginx_site_name }}
+    state: link
+  notify: Reload Nginx
+
+- name: Disable the default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload Nginx
+
+- name: Deploy custom HTML page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ nginx_web_root }}/index.html"
+    owner: www-data
+    group: www-data
+    mode: "0644"
+
+- name: Remove default Nginx placeholder page
+  ansible.builtin.file:
+    path: "{{ nginx_web_root }}/index.nginx-debian.html"
+    state: absent
+
+- name: Validate Nginx configuration before any reload
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Start Nginx and enable it on boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
